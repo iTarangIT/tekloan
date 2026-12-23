@@ -1,0 +1,93 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # keep the same major version as the server
+          cache: npm
+
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run test:unit
+
+      - name: Build
+        run: npm run build
+        env:
+          # src/lib/db throws when this is missing. Nothing connects during a
+          # build; the real value lives only on the server.
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+
+      - name: Pack release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          rm -rf .next/cache
+          tar czf release.tgz .next public package.json package-lock.json next.config.* tsconfig.json
+
+      - name: Keep release for the deploy job
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release.tgz
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: Deploy
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    # One at a time, and never stop one halfway through.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VPS: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+      RELEASE: ${{ github.run_number }}.${{ github.run_attempt }}-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload
+        run: |
+          source deploy/config.env
+          ssh "$VPS" "mkdir -p '$APP_ROOT'/{incoming,releases,shared,deploy}"
+          scp release.tgz "$VPS:$APP_ROOT/incoming/$RELEASE.tgz"
+          scp deploy/config.env deploy/remote.sh "$VPS:$APP_ROOT/deploy/"
+
+      - name: Switch to the new release
+        run: |
+          source deploy/config.env
+          ssh -o ServerAliveInterval=30 "$VPS" "bash '$APP_ROOT/deploy/remote.sh' '$RELEASE'"
