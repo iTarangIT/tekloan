@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:unit": "tsx --test src/lib/connect/submission.test.ts src/lib/connect/otp-token.test.ts src/lib/connect/signing.test.ts src/lib/otp/msg91.test.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
