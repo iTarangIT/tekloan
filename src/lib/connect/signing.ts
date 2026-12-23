@@ -56,11 +56,12 @@ export function verifyVerifiedCookie(value: string | undefined, e164Phone: strin
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/**
+ * nginx sets X-Real-IP itself. X-Forwarded-For comes second because CloudPanel's
+ * nginx config appends to whatever the visitor sent, so its first address can be faked.
+ */
 export function getClientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const first = fwd.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return req.headers.get("x-real-ip") ?? "unknown";
+  const real = req.headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }

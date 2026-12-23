@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "iTarang Technologies",
-  // CHANGE: the new domain, without a trailing slash.
-  url: "https://www.NEW-DOMAIN.com",
+  // Without a trailing slash.
+  url: "https://tekloan.com",
   // Saved in connect_leads.source: the table is shared with itarang.com, whose
   // own entries leave it empty. Changing this splits the history in two.
   leadSource: "tekloan",
