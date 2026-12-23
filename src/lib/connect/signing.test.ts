@@ -1,7 +1,7 @@
 /** Unit tests for the signed "verified" cookie. Run with: npx tsx --test src/lib/connect/signing.test.ts */
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
-import { signVerifiedCookie, verifyVerifiedCookie } from "./signing";
+import { getClientIp, signVerifiedCookie, verifyVerifiedCookie } from "./signing";
 
 const phone = "+919876543210";
 const other = "+919876543211";
@@ -37,5 +37,18 @@ describe("verified cookie", () => {
     for (const bad of [undefined, "", "x", "v1.a.b.c", `v1.${phone}.${Date.now() + 1000}.`]) {
       assert.equal(verifyVerifiedCookie(bad, phone), false);
     }
+  });
+});
+
+describe("getClientIp", () => {
+  const ip = (headers: Record<string, string>) => getClientIp(new Request("http://localhost", { headers }));
+
+  it("uses the address nginx saw, not one the visitor put in X-Forwarded-For", () => {
+    assert.equal(ip({ "x-real-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 203.0.113.7" }), "203.0.113.7");
+  });
+
+  it("falls back to X-Forwarded-For, then to one shared key", () => {
+    assert.equal(ip({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }), "203.0.113.7");
+    assert.equal(ip({}), "unknown");
   });
 });
