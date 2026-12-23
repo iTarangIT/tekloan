@@ -287,7 +287,7 @@ export default function ConnectForm() {
         {busy ? "Please wait…" : "Get OTP"}
       </Button>
       <p className="text-xs leading-relaxed text-gray-500">
-        By submitting, you agree that iTarang may store these details and contact you about your enquiry.
+        By submitting, you agree that Tekloan may store these details and contact you about your enquiry.
       </p>
     </form>
   );

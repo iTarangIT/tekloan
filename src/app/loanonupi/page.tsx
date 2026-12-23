@@ -4,7 +4,7 @@ import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
   title: "Connect",
-  description: "Share your name, mobile number and location to connect with iTarang.",
+  description: "Share your name, mobile number and location to connect with Tekloan.",
   path: "/loanonupi",
 });
 
@@ -12,7 +12,7 @@ export default function ConnectPage() {
   return (
     <section className="bg-surface-warm py-12 md:py-20">
       <div className="mx-auto max-w-lg px-4 sm:px-6">
-        <h1 className="text-4xl tracking-tight text-gray-900 md:text-5xl">Connect with iTarang</h1>
+        <h1 className="text-4xl tracking-tight text-gray-900 md:text-5xl">Connect with Tekloan</h1>
         <p className="mb-8 mt-3 font-sans text-lg text-gray-600">
           Share your details to continue.
         </p>

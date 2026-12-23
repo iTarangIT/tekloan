@@ -1,5 +1,5 @@
 export const siteConfig = {
-  name: "iTarang Technologies",
+  name: "Tekloan",
   // Without a trailing slash.
   url: "https://tekloan.com",
   // Saved in connect_leads.source: the table is shared with itarang.com, whose

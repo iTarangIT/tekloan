@@ -5,8 +5,8 @@
 import type { NextResponse } from "next/server";
 import { OTP_TTL_MS } from "./otp-token";
 
-export const CONNECT_OTP_COOKIE = "itarang_connect_otp";
-export const CONNECT_VERIFIED_COOKIE = "itarang_connect_verified";
+export const CONNECT_OTP_COOKIE = "tekloan_connect_otp";
+export const CONNECT_VERIFIED_COOKIE = "tekloan_connect_verified";
 
 const MAX_AGE_S = {
   [CONNECT_OTP_COOKIE]: OTP_TTL_MS / 1000,
